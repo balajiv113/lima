@@ -102,3 +102,13 @@ func (c *GuestAgentClient) SyncTime(ctx context.Context, hostTime time.Time) (*a
 	}
 	return c.cli.SyncTime(ctx, req)
 }
+
+func (c *GuestAgentClient) AttachMemory(ctx context.Context, units []int32) ([]int32, error) {
+	resp, err := c.cli.AttachMemory(ctx, &api.MemoryUnits{Units: units})
+	return resp.GetUnits(), err
+}
+
+func (c *GuestAgentClient) DetachIdleMemory(ctx context.Context) ([]int32, error) {
+	resp, err := c.cli.DetachIdleMemory(ctx, &emptypb.Empty{})
+	return resp.GetUnits(), err
+}

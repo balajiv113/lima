@@ -1,5 +1,5 @@
 
-ã
+î	
 guestservice.protogoogle/protobuf/empty.protogoogle/protobuf/timestamp.proto"0
 Info(
 local_ports (2.IPPortR
@@ -29,10 +29,14 @@ guest_addr (	R	guestAddr&
 TimeSyncResponse
 adjusted (Radjusted
 drift_ms (RdriftMs
-error (	Rerror2ù
+error (	Rerror"#
+MemoryUnits
+units (Runits2ß
 GuestService(
 GetInfo.google.protobuf.Empty.Info-
 	GetEvents.google.protobuf.Empty.Event01
 PostInotify.Inotify.google.protobuf.Empty(,
 Tunnel.TunnelMessage.TunnelMessage(0/
-SyncTime.TimeSyncRequest.TimeSyncResponseB/Z-github.com/lima-vm/lima/v2/pkg/guestagent/apibproto3
+SyncTime.TimeSyncRequest.TimeSyncResponse*
+AttachMemory.MemoryUnits.MemoryUnits8
+DetachIdleMemory.google.protobuf.Empty.MemoryUnitsB/Z-github.com/lima-vm/lima/v2/pkg/guestagent/apibproto3

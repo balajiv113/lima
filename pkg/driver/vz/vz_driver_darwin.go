@@ -107,6 +107,7 @@ type LimaVzDriver struct {
 var (
 	_ driver.Driver            = (*LimaVzDriver)(nil)
 	_ driver.VsockEventEmitter = (*LimaVzDriver)(nil)
+	_ driver.MemoryReclaimer   = (*LimaVzDriver)(nil)
 )
 
 // SetVsockEventCallback implements driver.VsockEventEmitter.
@@ -384,6 +385,9 @@ func validateConfig(cfg *limatype.LimaYAML) error {
 		}
 	default:
 		return fmt.Errorf("field `vmOpts.vz.diskImageFormat` must be %#q or %#q, got %#q", raw.Type, asif.Type, *vzOpts.DiskImageFormat)
+	}
+	if _, err := reclaimableMemorySize(cfg, &vzOpts, macOSProductVersion); err != nil {
+		return err
 	}
 	if len(cfg.BlockDevices) > 0 && macOSProductVersion.LessThan(*semver.New("14.0.0")) {
 		return fmt.Errorf("field `blockDevices` requires macOS 14 or higher to run, got %q", macOSProductVersion)

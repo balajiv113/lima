@@ -424,6 +424,11 @@ vmOpts:
     # "asif" requires macOS 26+, and does not support converting back to "raw".
     # 🟢 Builtin default: "raw"
     diskImageFormat: null
+    # Additional memory that is returned to the host when the guest does not need it.
+    # The guest uses this memory as fast swap space, in addition to `memory`.
+    # Must be a multiple of 128MiB, up to 8GiB. Requires macOS 27+ and a Linux guest.
+    # 🟢 Builtin default: null (disabled)
+    reclaimableMemory: null
     rosetta:
       # Enable Rosetta inside the VM; needs `vmType: vz`
       # Hint: try `softwareupdate --install-rosetta` if Lima gets stuck at `Installing rosetta...`

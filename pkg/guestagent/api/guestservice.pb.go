@@ -427,6 +427,50 @@ func (x *TimeSyncResponse) GetError() string {
 	return ""
 }
 
+type MemoryUnits struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Units         []int32                `protobuf:"varint,1,rep,packed,name=units,proto3" json:"units,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MemoryUnits) Reset() {
+	*x = MemoryUnits{}
+	mi := &file_guestservice_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MemoryUnits) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MemoryUnits) ProtoMessage() {}
+
+func (x *MemoryUnits) ProtoReflect() protoreflect.Message {
+	mi := &file_guestservice_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MemoryUnits.ProtoReflect.Descriptor instead.
+func (*MemoryUnits) Descriptor() ([]byte, []int) {
+	return file_guestservice_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *MemoryUnits) GetUnits() []int32 {
+	if x != nil {
+		return x.Units
+	}
+	return nil
+}
+
 var File_guestservice_proto protoreflect.FileDescriptor
 
 const file_guestservice_proto_rawDesc = "" +
@@ -460,13 +504,17 @@ const file_guestservice_proto_rawDesc = "" +
 	"\x10TimeSyncResponse\x12\x1a\n" +
 	"\badjusted\x18\x01 \x01(\bR\badjusted\x12\x19\n" +
 	"\bdrift_ms\x18\x02 \x01(\x03R\adriftMs\x12\x14\n" +
-	"\x05error\x18\x03 \x01(\tR\x05error2\xf9\x01\n" +
+	"\x05error\x18\x03 \x01(\tR\x05error\"#\n" +
+	"\vMemoryUnits\x12\x14\n" +
+	"\x05units\x18\x01 \x03(\x05R\x05units2\xdf\x02\n" +
 	"\fGuestService\x12(\n" +
 	"\aGetInfo\x12\x16.google.protobuf.Empty\x1a\x05.Info\x12-\n" +
 	"\tGetEvents\x12\x16.google.protobuf.Empty\x1a\x06.Event0\x01\x121\n" +
 	"\vPostInotify\x12\b.Inotify\x1a\x16.google.protobuf.Empty(\x01\x12,\n" +
 	"\x06Tunnel\x12\x0e.TunnelMessage\x1a\x0e.TunnelMessage(\x010\x01\x12/\n" +
-	"\bSyncTime\x12\x10.TimeSyncRequest\x1a\x11.TimeSyncResponseB/Z-github.com/lima-vm/lima/v2/pkg/guestagent/apib\x06proto3"
+	"\bSyncTime\x12\x10.TimeSyncRequest\x1a\x11.TimeSyncResponse\x12*\n" +
+	"\fAttachMemory\x12\f.MemoryUnits\x1a\f.MemoryUnits\x128\n" +
+	"\x10DetachIdleMemory\x12\x16.google.protobuf.Empty\x1a\f.MemoryUnitsB/Z-github.com/lima-vm/lima/v2/pkg/guestagent/apib\x06proto3"
 
 var (
 	file_guestservice_proto_rawDescOnce sync.Once
@@ -480,7 +528,7 @@ func file_guestservice_proto_rawDescGZIP() []byte {
 	return file_guestservice_proto_rawDescData
 }
 
-var file_guestservice_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_guestservice_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_guestservice_proto_goTypes = []any{
 	(*Info)(nil),                  // 0: Info
 	(*Event)(nil),                 // 1: Event
@@ -489,28 +537,33 @@ var file_guestservice_proto_goTypes = []any{
 	(*TunnelMessage)(nil),         // 4: TunnelMessage
 	(*TimeSyncRequest)(nil),       // 5: TimeSyncRequest
 	(*TimeSyncResponse)(nil),      // 6: TimeSyncResponse
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 8: google.protobuf.Empty
+	(*MemoryUnits)(nil),           // 7: MemoryUnits
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),         // 9: google.protobuf.Empty
 }
 var file_guestservice_proto_depIdxs = []int32{
 	2,  // 0: Info.local_ports:type_name -> IPPort
-	7,  // 1: Event.time:type_name -> google.protobuf.Timestamp
+	8,  // 1: Event.time:type_name -> google.protobuf.Timestamp
 	2,  // 2: Event.added_local_ports:type_name -> IPPort
 	2,  // 3: Event.removed_local_ports:type_name -> IPPort
-	7,  // 4: Inotify.time:type_name -> google.protobuf.Timestamp
-	7,  // 5: TimeSyncRequest.host_time:type_name -> google.protobuf.Timestamp
-	8,  // 6: GuestService.GetInfo:input_type -> google.protobuf.Empty
-	8,  // 7: GuestService.GetEvents:input_type -> google.protobuf.Empty
+	8,  // 4: Inotify.time:type_name -> google.protobuf.Timestamp
+	8,  // 5: TimeSyncRequest.host_time:type_name -> google.protobuf.Timestamp
+	9,  // 6: GuestService.GetInfo:input_type -> google.protobuf.Empty
+	9,  // 7: GuestService.GetEvents:input_type -> google.protobuf.Empty
 	3,  // 8: GuestService.PostInotify:input_type -> Inotify
 	4,  // 9: GuestService.Tunnel:input_type -> TunnelMessage
 	5,  // 10: GuestService.SyncTime:input_type -> TimeSyncRequest
-	0,  // 11: GuestService.GetInfo:output_type -> Info
-	1,  // 12: GuestService.GetEvents:output_type -> Event
-	8,  // 13: GuestService.PostInotify:output_type -> google.protobuf.Empty
-	4,  // 14: GuestService.Tunnel:output_type -> TunnelMessage
-	6,  // 15: GuestService.SyncTime:output_type -> TimeSyncResponse
-	11, // [11:16] is the sub-list for method output_type
-	6,  // [6:11] is the sub-list for method input_type
+	7,  // 11: GuestService.AttachMemory:input_type -> MemoryUnits
+	9,  // 12: GuestService.DetachIdleMemory:input_type -> google.protobuf.Empty
+	0,  // 13: GuestService.GetInfo:output_type -> Info
+	1,  // 14: GuestService.GetEvents:output_type -> Event
+	9,  // 15: GuestService.PostInotify:output_type -> google.protobuf.Empty
+	4,  // 16: GuestService.Tunnel:output_type -> TunnelMessage
+	6,  // 17: GuestService.SyncTime:output_type -> TimeSyncResponse
+	7,  // 18: GuestService.AttachMemory:output_type -> MemoryUnits
+	7,  // 19: GuestService.DetachIdleMemory:output_type -> MemoryUnits
+	13, // [13:20] is the sub-list for method output_type
+	6,  // [6:13] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
 	6,  // [6:6] is the sub-list for extension extendee
 	0,  // [0:6] is the sub-list for field type_name
@@ -527,7 +580,7 @@ func file_guestservice_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_guestservice_proto_rawDesc), len(file_guestservice_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

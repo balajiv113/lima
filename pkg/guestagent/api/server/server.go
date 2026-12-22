@@ -15,6 +15,7 @@ import (
 
 	"github.com/lima-vm/lima/v2/pkg/guestagent"
 	"github.com/lima-vm/lima/v2/pkg/guestagent/api"
+	"github.com/lima-vm/lima/v2/pkg/guestagent/reclaimmem"
 	"github.com/lima-vm/lima/v2/pkg/guestagent/timesync"
 	"github.com/lima-vm/lima/v2/pkg/portfwdserver"
 )
@@ -82,6 +83,8 @@ type GuestServer struct {
 	api.UnimplementedGuestServiceServer
 	Agent   guestagent.Agent
 	TunnelS *portfwdserver.TunnelServer
+
+	memory reclaimmem.Manager
 }
 
 func (s *GuestServer) GetInfo(ctx context.Context, _ *emptypb.Empty) (*api.Info, error) {
@@ -139,4 +142,20 @@ func (s *GuestServer) SyncTime(_ context.Context, req *api.TimeSyncRequest) (*ap
 	}
 
 	return resp, nil
+}
+
+func (s *GuestServer) AttachMemory(_ context.Context, req *api.MemoryUnits) (*api.MemoryUnits, error) {
+	units, err := s.memory.Attach(req.Units)
+	if err != nil {
+		return nil, err
+	}
+	return &api.MemoryUnits{Units: units}, nil
+}
+
+func (s *GuestServer) DetachIdleMemory(_ context.Context, _ *emptypb.Empty) (*api.MemoryUnits, error) {
+	units, err := s.memory.DetachIdle()
+	if err != nil {
+		return nil, err
+	}
+	return &api.MemoryUnits{Units: units}, nil
 }

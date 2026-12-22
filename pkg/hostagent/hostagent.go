@@ -751,6 +751,7 @@ ln -sf "${SSH_AUTH_SOCK}" /run/host-services/ssh-auth.sock`
 	if hasGuestAgentDaemon {
 		go a.watchGuestAgentEvents(ctx)
 		go a.startTimeSync(ctx)
+		go a.startMemoryReclaim(ctx)
 		if a.showProgress {
 			cloudInitDone := make(chan struct{})
 			go func() {

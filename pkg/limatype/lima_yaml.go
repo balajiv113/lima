@@ -128,8 +128,9 @@ type QEMUOpts struct {
 }
 
 type VZOpts struct {
-	Rosetta         Rosetta     `yaml:"rosetta,omitempty" json:"rosetta,omitempty"`
-	DiskImageFormat *image.Type `yaml:"diskImageFormat,omitempty" json:"diskImageFormat,omitempty" jsonschema:"nullable"`
+	Rosetta           Rosetta     `yaml:"rosetta,omitempty" json:"rosetta,omitempty"`
+	DiskImageFormat   *image.Type `yaml:"diskImageFormat,omitempty" json:"diskImageFormat,omitempty" jsonschema:"nullable"`
+	ReclaimableMemory *string     `yaml:"reclaimableMemory,omitempty" json:"reclaimableMemory,omitempty" jsonschema:"nullable"` // go-units.RAMInBytes
 }
 
 type Rosetta struct {

@@ -20,11 +20,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	GuestService_GetInfo_FullMethodName     = "/GuestService/GetInfo"
-	GuestService_GetEvents_FullMethodName   = "/GuestService/GetEvents"
-	GuestService_PostInotify_FullMethodName = "/GuestService/PostInotify"
-	GuestService_Tunnel_FullMethodName      = "/GuestService/Tunnel"
-	GuestService_SyncTime_FullMethodName    = "/GuestService/SyncTime"
+	GuestService_GetInfo_FullMethodName          = "/GuestService/GetInfo"
+	GuestService_GetEvents_FullMethodName        = "/GuestService/GetEvents"
+	GuestService_PostInotify_FullMethodName      = "/GuestService/PostInotify"
+	GuestService_Tunnel_FullMethodName           = "/GuestService/Tunnel"
+	GuestService_SyncTime_FullMethodName         = "/GuestService/SyncTime"
+	GuestService_AttachMemory_FullMethodName     = "/GuestService/AttachMemory"
+	GuestService_DetachIdleMemory_FullMethodName = "/GuestService/DetachIdleMemory"
 )
 
 // GuestServiceClient is the client API for GuestService service.
@@ -36,6 +38,12 @@ type GuestServiceClient interface {
 	PostInotify(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[Inotify, emptypb.Empty], error)
 	Tunnel(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[TunnelMessage, TunnelMessage], error)
 	SyncTime(ctx context.Context, in *TimeSyncRequest, opts ...grpc.CallOption) (*TimeSyncResponse, error)
+	// AttachMemory starts using the units of the reclaimable memory. It is idempotent.
+	// Returns the units that are in use.
+	AttachMemory(ctx context.Context, in *MemoryUnits, opts ...grpc.CallOption) (*MemoryUnits, error)
+	// DetachIdleMemory stops using the idle units of the reclaimable memory that are worth releasing to the host.
+	// Returns the units that were detached.
+	DetachIdleMemory(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*MemoryUnits, error)
 }
 
 type guestServiceClient struct {
@@ -111,6 +119,26 @@ func (c *guestServiceClient) SyncTime(ctx context.Context, in *TimeSyncRequest, 
 	return out, nil
 }
 
+func (c *guestServiceClient) AttachMemory(ctx context.Context, in *MemoryUnits, opts ...grpc.CallOption) (*MemoryUnits, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryUnits)
+	err := c.cc.Invoke(ctx, GuestService_AttachMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *guestServiceClient) DetachIdleMemory(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*MemoryUnits, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MemoryUnits)
+	err := c.cc.Invoke(ctx, GuestService_DetachIdleMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GuestServiceServer is the server API for GuestService service.
 // All implementations must embed UnimplementedGuestServiceServer
 // for forward compatibility.
@@ -120,6 +148,12 @@ type GuestServiceServer interface {
 	PostInotify(grpc.ClientStreamingServer[Inotify, emptypb.Empty]) error
 	Tunnel(grpc.BidiStreamingServer[TunnelMessage, TunnelMessage]) error
 	SyncTime(context.Context, *TimeSyncRequest) (*TimeSyncResponse, error)
+	// AttachMemory starts using the units of the reclaimable memory. It is idempotent.
+	// Returns the units that are in use.
+	AttachMemory(context.Context, *MemoryUnits) (*MemoryUnits, error)
+	// DetachIdleMemory stops using the idle units of the reclaimable memory that are worth releasing to the host.
+	// Returns the units that were detached.
+	DetachIdleMemory(context.Context, *emptypb.Empty) (*MemoryUnits, error)
 	mustEmbedUnimplementedGuestServiceServer()
 }
 
@@ -144,6 +178,12 @@ func (UnimplementedGuestServiceServer) Tunnel(grpc.BidiStreamingServer[TunnelMes
 }
 func (UnimplementedGuestServiceServer) SyncTime(context.Context, *TimeSyncRequest) (*TimeSyncResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncTime not implemented")
+}
+func (UnimplementedGuestServiceServer) AttachMemory(context.Context, *MemoryUnits) (*MemoryUnits, error) {
+	return nil, status.Error(codes.Unimplemented, "method AttachMemory not implemented")
+}
+func (UnimplementedGuestServiceServer) DetachIdleMemory(context.Context, *emptypb.Empty) (*MemoryUnits, error) {
+	return nil, status.Error(codes.Unimplemented, "method DetachIdleMemory not implemented")
 }
 func (UnimplementedGuestServiceServer) mustEmbedUnimplementedGuestServiceServer() {}
 func (UnimplementedGuestServiceServer) testEmbeddedByValue()                      {}
@@ -227,6 +267,42 @@ func _GuestService_SyncTime_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GuestService_AttachMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MemoryUnits)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuestServiceServer).AttachMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuestService_AttachMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuestServiceServer).AttachMemory(ctx, req.(*MemoryUnits))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GuestService_DetachIdleMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GuestServiceServer).DetachIdleMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GuestService_DetachIdleMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GuestServiceServer).DetachIdleMemory(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GuestService_ServiceDesc is the grpc.ServiceDesc for GuestService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -241,6 +317,14 @@ var GuestService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SyncTime",
 			Handler:    _GuestService_SyncTime_Handler,
+		},
+		{
+			MethodName: "AttachMemory",
+			Handler:    _GuestService_AttachMemory_Handler,
+		},
+		{
+			MethodName: "DetachIdleMemory",
+			Handler:    _GuestService_DetachIdleMemory_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

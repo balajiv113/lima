@@ -12,6 +12,13 @@ service GuestService {
 
   rpc Tunnel(stream TunnelMessage) returns (stream TunnelMessage);
   rpc SyncTime(TimeSyncRequest) returns (TimeSyncResponse);
+
+  // AttachMemory starts using the units of the reclaimable memory. It is idempotent.
+  // Returns the units that are in use.
+  rpc AttachMemory(MemoryUnits) returns (MemoryUnits);
+  // DetachIdleMemory stops using the idle units of the reclaimable memory that are worth releasing to the host.
+  // Returns the units that were detached.
+  rpc DetachIdleMemory(google.protobuf.Empty) returns (MemoryUnits);
 }
 
 message Info {
@@ -52,4 +59,8 @@ message TimeSyncResponse {
   bool adjusted = 1;
   int64 drift_ms = 2;
   string error = 3;
+}
+
+message MemoryUnits {
+  repeated int32 units = 1;
 }

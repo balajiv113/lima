@@ -30,6 +30,17 @@ type Screenshotter interface {
 	CaptureScreenshot(format string) ([]byte, error)
 }
 
+// MemoryReclaimer is an optional interface for drivers that can attach memory to a Linux guest in units,
+// and release each of the units to the host while the guest is running.
+type MemoryReclaimer interface {
+	// ReclaimableMemoryUnits returns the number of the units, or 0 when the feature is disabled.
+	ReclaimableMemoryUnits() int
+	// ReleaseMemory discards the content of the unit, and returns its memory to the host.
+	// The guest must not be using the unit. The unit can be used again after ReleaseMemory succeeds.
+	// The unit must not be used anymore when ReleaseMemory fails.
+	ReleaseMemory(ctx context.Context, unit int) error
+}
+
 // GuestSSHHostKeysReader is an optional interface for drivers that can read the SSH host public keys
 // of the guest through a channel other than SSH, so that the host agent can tell the guest's SSH server
 // from another SSH server listening on the same address and port.

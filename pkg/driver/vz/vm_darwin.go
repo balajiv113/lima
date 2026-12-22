@@ -50,6 +50,8 @@ type virtualMachineWrapper struct {
 	*vz.VirtualMachine
 	mu      sync.Mutex
 	stopped bool
+
+	memoryUnits []*memoryUnit
 }
 
 // retainedFileDescriptors holds descriptors that Virtualization.framework keeps
@@ -123,7 +125,7 @@ func startVM(ctx context.Context, inst *limatype.Instance, sshLocalPort int, onV
 	}
 
 	retainedFDs := newRetainedFileDescriptors()
-	machine, err := createVM(ctx, inst, retainedFDs)
+	machine, memoryUnits, err := createVM(ctx, inst, retainedFDs)
 	if err != nil {
 		retainedFDs.CloseAll()
 		return nil, nil, nil, err
@@ -145,7 +147,7 @@ func startVM(ctx context.Context, inst *limatype.Instance, sshLocalPort int, onV
 		return nil, nil, nil, err
 	}
 
-	wrapper := &virtualMachineWrapper{VirtualMachine: machine, stopped: false}
+	wrapper := &virtualMachineWrapper{VirtualMachine: machine, stopped: false, memoryUnits: memoryUnits}
 	signals := newStartSignals()
 
 	go func() {
@@ -295,50 +297,56 @@ func startUsernet(ctx context.Context, inst *limatype.Instance) (*usernet.Client
 	return usernet.NewClient(endpointSock, subnetIP), cancel, err
 }
 
-func createVM(ctx context.Context, inst *limatype.Instance, retainedFDs *retainedFileDescriptors) (*vz.VirtualMachine, error) {
+func createVM(ctx context.Context, inst *limatype.Instance, retainedFDs *retainedFileDescriptors) (*vz.VirtualMachine, []*memoryUnit, error) {
 	vmConfig, err := createInitialConfig(inst)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachPlatformConfig(inst, vmConfig); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachSerialPort(inst, vmConfig); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachNetwork(ctx, inst, vmConfig, retainedFDs); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachDisks(ctx, inst, vmConfig, retainedFDs); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachDisplay(inst, vmConfig); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachFolderMounts(inst, vmConfig); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachAudio(inst, vmConfig); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	if err = attachOtherDevices(inst, vmConfig); err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+
+	memoryUnits, err := attachReclaimableMemory(inst, vmConfig)
+	if err != nil {
+		return nil, nil, err
 	}
 
 	validated, err := vmConfig.Validate()
 	if !validated || err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
-	return vz.NewVirtualMachine(vmConfig)
+	machine, err := vz.NewVirtualMachine(vmConfig)
+	return machine, memoryUnits, err
 }
 
 // createVMForMacInstaller is similar to createVM but only used for VZMacOSInstaller.
@@ -1101,4 +1109,24 @@ func ensureIPSW(instDir string) error {
 		return fmt.Errorf("failed to create hard link from %#q to %#q: %w", ipswBase, ipsw, err)
 	}
 	return nil
+}
+
+func attachReclaimableMemory(inst *limatype.Instance, vmConfig *vz.VirtualMachineConfiguration) ([]*memoryUnit, error) {
+	var vzOpts limatype.VZOpts
+	if err := limayaml.Convert(inst.Config.VMOpts[limatype.VZ], &vzOpts, "vmOpts.vz"); err != nil {
+		return nil, err
+	}
+	macOSProductVersion, err := osutil.ProductVersion()
+	if err != nil {
+		return nil, err
+	}
+	size, err := reclaimableMemorySize(inst.Config, &vzOpts, macOSProductVersion)
+	if err != nil || size == 0 {
+		return nil, err
+	}
+	memoryUnits, configs, err := newMemoryUnits(size)
+	if err != nil {
+		return nil, err
+	}
+	return memoryUnits, vz.WithCustomVirtioDevices(configs...)(vmConfig)
 }
